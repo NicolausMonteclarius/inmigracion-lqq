@@ -1,0 +1,21 @@
+# Archivos internos de R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+rsconnect/
+*.knit.md
+*_files/
+
+# Fotos originales (pesadas): en la web se usa la versión liviana de fotos_web/
+FOTOS INMIGRANTES CARPETA PARA WEB/
+
+# HTML viejo (ahora la página se genera como index.html)
+Inmigracion-Italiana-en-Argentina.html
+
+# Sistema
+desktop.ini
+Thumbs.db
+.picasa.ini
+
+# Notas de trabajo
+agregado para que lo lea antigravity luego.txt

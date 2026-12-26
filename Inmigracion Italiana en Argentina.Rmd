@@ -1,0 +1,1595 @@
+---
+title: "Inmigración Italiana en Los Quirquinchos"
+author: "Nicolás Montechiari"
+date: "2026-12-12"
+output: 
+  html_document:
+    theme: flatly
+    toc: false
+knit: (function(input, ...) rmarkdown::render(input, output_file = "index.html", envir = globalenv()))
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(tidyverse)
+library(sf)
+library(stringr)
+library(DT)
+library(leaflet)
+library(rnaturalearth)
+library(plotly)
+```
+
+```{css estilos, echo=FALSE}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Lato:wght@400;700&display=swap');
+
+:root {
+  --celeste: #74acdf;
+  --sol: #f6b40e;
+  --verde-it: #009246;
+  --rojo-it: #ce2b37;
+  --tinta: #2c3e50;
+  --papel: #fbf8f2;
+}
+
+body { font-family: 'Lato', sans-serif; background: var(--papel); color: var(--tinta); }
+h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+#header { display: none; }
+
+.franja { height: 6px; margin: 0 -15px 0;
+  background: linear-gradient(to right, var(--celeste) 0 25%, #fff 25% 37.5%, var(--celeste) 37.5% 50%,
+                                         var(--verde-it) 50% 66.6%, #fff 66.6% 83.3%, var(--rojo-it) 83.3%); }
+.nav-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 18px 0 28px; }
+.nav-pills > li > a { border-radius: 30px; font-weight: 700; color: var(--tinta); background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08); transition: all .2s; }
+.nav-pills > li > a:hover { transform: translateY(-2px); background: #eef5fb; }
+.nav-pills > li.active > a, .nav-pills > li.active > a:hover, .nav-pills > li.active > a:focus {
+  background: linear-gradient(135deg, var(--celeste), #3b7fc4); color: #fff; }
+
+.hero { text-align: center; padding: 40px 20px 30px; border-radius: 18px; background: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,.07); position: relative; overflow: hidden; }
+.banderas { display: flex; justify-content: center; gap: 22px; margin-bottom: 18px; }
+.bandera { width: 120px; height: 78px; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  position: relative; animation: flamear 4s ease-in-out infinite; }
+.bandera.ar { background: linear-gradient(var(--celeste) 0 33.33%, #fff 33.33% 66.66%, var(--celeste) 66.66%); }
+.bandera.ar::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--sol); top: 50%; left: 50%; transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px rgba(246,180,14,.35); }
+.bandera.it { background: linear-gradient(to right, var(--verde-it) 0 33.33%, #fff 33.33% 66.66%, var(--rojo-it) 66.66%);
+  animation-delay: .6s; }
+@keyframes flamear { 0%,100% { transform: rotate(0) skewY(0); } 50% { transform: rotate(-1deg) skewY(1.5deg); } }
+
+.hero .museo { letter-spacing: 3px; text-transform: uppercase; font-size: 13px; color: #7f8c8d; margin: 0; }
+.hero h1 { font-size: 42px; font-weight: 800; margin: 8px 0 6px; }
+.hero .bajada { font-size: 17px; max-width: 680px; margin: 0 auto; color: #5d6d7e; }
+
+.kpis { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 28px 0 8px; }
+.kpi { background: var(--papel); border-radius: 12px; padding: 14px 22px; min-width: 130px; }
+.kpi b { display: block; font-family: 'Playfair Display', serif; font-size: 30px; color: #3b7fc4; }
+.kpi span { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7f8c8d; }
+
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin: 30px 0; }
+.tarjeta { background: #fff; border-radius: 16px; padding: 24px 20px; cursor: pointer; text-align: left;
+  box-shadow: 0 6px 18px rgba(0,0,0,.07); border-top: 5px solid var(--celeste); transition: all .25s; }
+.tarjeta:nth-child(even) { border-top-color: var(--verde-it); }
+.tarjeta:nth-child(3n) { border-top-color: var(--rojo-it); }
+.tarjeta:hover { transform: translateY(-6px); box-shadow: 0 14px 28px rgba(0,0,0,.12); }
+.tarjeta .icono { font-size: 34px; }
+.tarjeta h3 { margin: 10px 0 6px; font-size: 22px; }
+.tarjeta p { margin: 0; color: #7f8c8d; font-size: 14px; }
+.tarjeta .estado { display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; background: #e8f6ee; color: var(--verde-it); }
+.tarjeta .estado.pronto { background: #fdf2e0; color: #b9770e; }
+
+.metodologia { background: #fff; border-radius: 14px; padding: 22px 26px; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+.volver { display: inline-block; margin-bottom: 14px; cursor: pointer; font-weight: 700; color: #3b7fc4; }
+.volver:hover { text-decoration: none; color: var(--rojo-it); }
+.en-construccion { text-align: center; padding: 50px 20px; border: 2px dashed #d5dbdb; border-radius: 16px;
+  background: #fff; color: #7f8c8d; }
+.en-construccion .icono { font-size: 46px; }
+.pie { text-align: center; color: #95a5a6; font-size: 13px; margin: 40px 0 20px; }
+```
+
+```{js navegacion, echo=FALSE}
+$(function () {
+  function irA(id) {
+    $('.nav-pills a[href="#' + id + '"]').tab('show');
+    $('html, body').animate({ scrollTop: $('.nav-pills').offset().top - 10 }, 300);
+  }
+  $(document).on('click', '[data-ir]', function () { irA($(this).data('ir')); });
+
+  $(document).on('shown.bs.tab', 'a[data-toggle="tab"]', function () { $(window).trigger('resize'); });
+
+  var audio = new Audio('Canzione.mp3');
+  audio.loop = true;
+  audio.volume = 0.35;
+  var btn = $('<button id="btn-musica" title="Reproducir música">♪</button>').appendTo('body');
+  btn.on('click', function () {
+    if (audio.paused) {
+      audio.play().then(function () { btn.addClass('sonando').text('❚❚').attr('title', 'Pausar música'); })
+        .catch(function () { alert('No se encontró el archivo Canzione.mp3 junto al HTML.'); });
+    } else {
+      audio.pause(); btn.removeClass('sonando').text('♪').attr('title', 'Reproducir música');
+    }
+  });
+});
+```
+
+```{css estilos-graficos, echo=FALSE}
+.panel-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin: 10px 0 30px; }
+.panel-graficos > div { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.05);
+  min-width: 0; overflow: hidden; }
+.panel-graficos .html-widget { width: 100% !important; max-width: 100%; }
+
+.fuentes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+.fuente { background: var(--papel); border-left: 4px solid var(--celeste); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.fuente:nth-child(even) { border-left-color: var(--verde-it); }
+.fuente:nth-child(3n) { border-left-color: var(--rojo-it); }
+.fuente b { display: block; }
+
+#btn-musica { position: fixed; bottom: 22px; right: 22px; z-index: 9999; width: 56px; height: 56px; border-radius: 50%;
+  border: none; cursor: pointer; font-size: 24px; color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+  background: linear-gradient(135deg, var(--verde-it), #3b7fc4 55%, var(--rojo-it)); transition: transform .2s; }
+#btn-musica:hover { transform: scale(1.08); }
+#btn-musica.sonando { animation: latido 1.6s ease-in-out infinite; }
+@keyframes latido { 0%,100% { box-shadow: 0 0 0 0 rgba(59,127,196,.5); } 50% { box-shadow: 0 0 0 12px rgba(59,127,196,0); } }
+.panel-graficos h4 { margin-top: 0; }
+.panel-graficos p.nota { color: #7f8c8d; font-size: 13px; margin: 6px 0 0; }
+```
+
+```{css estilos-v2, echo=FALSE}
+.frase-box { margin: 30px auto; max-width: 820px; text-align: center; padding: 26px 30px; background: #fff; border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.06); border-left: 6px solid var(--verde-it); border-right: 6px solid var(--rojo-it); }
+#frase-texto { font-family: 'Playfair Display', serif; font-size: 21px; font-style: italic; min-height: 60px; }
+#frase-autor { color: #7f8c8d; margin-top: 8px; font-size: 14px; }
+.buscador { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.06); margin: 30px 0; }
+.buscador h3 { margin-top: 0; }
+#buscar-apellido { width: 100%; font-size: 18px; padding: 12px 18px; border: 2px solid #d6eaf8; border-radius: 30px; outline: none; }
+#buscar-apellido:focus { border-color: var(--celeste); }
+#buscar-info { color: #7f8c8d; margin: 10px 4px; font-size: 14px; }
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ficha { background: var(--papel); border-radius: 12px; padding: 14px 16px; border-top: 4px solid var(--verde-it); font-size: 14px; }
+.ficha:nth-child(even) { border-top-color: var(--celeste); }
+.ficha h4 { margin: 0 0 8px; font-size: 18px; }
+.ficha span { color: #7f8c8d; }
+.ficha .det { margin: 8px 0 0; font-style: italic; color: #5d6d7e; }
+.ficha .fuente-f { margin: 6px 0 0; font-size: 12px; color: #95a5a6; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.chip { background: #fff; border: 1px solid #d5dbdb; border-radius: 20px; padding: 5px 12px; font-size: 13px; }
+.chip b { color: var(--verde-it); }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.galeria figure { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.galeria img { width: 100%; height: 200px; object-fit: cover; cursor: zoom-in; transition: transform .3s; }
+.galeria img:hover { transform: scale(1.04); }
+.galeria figcaption { padding: 8px 10px; font-size: 13px; text-align: center; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 10000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox img { max-width: 90vw; max-height: 80vh; border-radius: 8px; }
+.lightbox p { color: #fff; margin-top: 12px; }
+.nota-gris { color: #7f8c8d; font-size: 13px; }
+
+/* Galería de fotos */
+#buscar-foto { width: 100%; font-size: 16px; padding: 10px 18px; border: 2px solid #d6eaf8; border-radius: 30px; outline: none; margin: 6px 0 12px; }
+#buscar-foto:focus { border-color: var(--celeste); }
+.filtro-decadas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.filtro-decadas button { border: 1px solid #d5dbdb; background: #fff; border-radius: 20px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+.filtro-decadas button.activo { background: var(--verde-it); border-color: var(--verde-it); color: #fff; }
+.galeria2 { columns: 4 230px; column-gap: 14px; margin-top: 10px; }
+.galeria2 figure { break-inside: avoid; margin: 0 0 14px; background: #fff; border-radius: 12px; overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,.08); cursor: zoom-in; transition: transform .2s, box-shadow .2s; }
+.galeria2 figure:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0,0,0,.14); }
+.galeria2 img { width: 100%; display: block; filter: sepia(.15); transition: filter .3s; }
+.galeria2 figure:hover img { filter: none; }
+.galeria2 figcaption { padding: 8px 12px 10px; font-size: 13px; line-height: 1.35; }
+.galeria2 .anio { display: inline-block; background: var(--papel); color: #b9770e; font-weight: 700; border-radius: 10px; padding: 1px 8px; margin-right: 4px; font-size: 12px; }
+.galeria2 .sin-foto { padding: 30px 10px; text-align: center; color: #95a5a6; font-size: 12px; background: #f4f6f6; }
+.visor { position: fixed; inset: 0; background: rgba(0,0,0,.9); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.visor img { max-width: 88vw; max-height: 78vh; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.visor p { color: #fff; margin: 14px 20px 0; max-width: 900px; text-align: center; font-size: 15px; }
+.visor .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.15); color: #fff; border: none;
+  font-size: 36px; width: 56px; height: 56px; border-radius: 50%; cursor: pointer; }
+.visor .nav:hover { background: rgba(255,255,255,.3); }
+.visor .prev { left: 20px; } .visor .next { right: 20px; }
+.visor .cerrar { position: absolute; top: 16px; right: 22px; color: #fff; font-size: 34px; cursor: pointer; background: none; border: none; }
+```
+
+```{js interacciones-v2, echo=FALSE}
+$(function () {
+  function norm(s) { return (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
+
+  $(document).on('input', '#buscar-apellido', function () {
+    var q = norm(this.value.trim());
+    var out = $('#resultados').empty();
+    if (q.length < 3 || !window.FICHAS) { $('#buscar-info').text(q.length ? 'Escribí al menos 3 letras…' : ''); return; }
+    var res = FICHAS.filter(function (f) { return norm(f.n).indexOf(q) >= 0; });
+    $('#buscar-info').text(res.length
+      ? res.length + ' resultado(s)' + (res.length > 40 ? ' (se muestran los primeros 40)' : '')
+      : 'No encontramos ese apellido en el padrón. ¿Tenés datos de tu familia? Acercalos al Museo.');
+    res.slice(0, 40).forEach(function (f) {
+      var filas = [['🗺️ Región', f.r], ['📍 Provincia', f.pr], ['🏘️ Pueblo', f.pu], ['📅 Llegada', f.a], ['🚢 Barco', f.b], ['💍 Cónyuge', f.c]]
+        .filter(function (x) { return x[1] && x[1] !== 'Sin especificar'; })
+        .map(function (x) { return '<div><span>' + x[0] + ':</span> ' + esc(x[1]) + '</div>'; }).join('');
+      out.append('<div class="ficha"><h4>' + esc(f.n) + '</h4>' + filas +
+        (f.d ? '<p class="det">' + esc(f.d) + '</p>' : '') +
+        (f.i ? '<p class="fuente-f">Fuente: ' + esc(f.i) + '</p>' : '') + '</div>');
+    });
+  });
+
+  if (window.FRASES && FRASES.length) {
+    var k = 0;
+    var mostrar = function () {
+      var f = FRASES[k % FRASES.length]; k++;
+      $('#frase-texto, #frase-autor').fadeOut(300, function () {
+        $('#frase-texto').text('\u201C' + f.t + '\u201D');
+        $('#frase-autor').text('— sobre ' + f.n);
+        $('#frase-texto, #frase-autor').fadeIn(300);
+      });
+    };
+    mostrar();
+    setInterval(mostrar, 9000);
+  }
+
+  if (window.GALERIA && GALERIA.length) {
+    var filtroDec = 'Todas', visibles = [], actual = 0;
+    var urlFoto = function (f) { return CARPETA_FOTOS + encodeURIComponent(f.f); };
+    var decadas = ['Todas'].concat(GALERIA.map(function (g) { return g.d; })
+      .filter(function (d, i, arr) { return arr.indexOf(d) === i; }));
+    decadas.forEach(function (d) {
+      $('<button>').text(d).toggleClass('activo', d === 'Todas').appendTo('#filtro-decadas')
+        .on('click', function () { filtroDec = d; $('#filtro-decadas button').removeClass('activo'); $(this).addClass('activo'); pintar(); });
+    });
+    var pintar = function () {
+      var q = norm($('#buscar-foto').val().trim());
+      visibles = GALERIA.filter(function (g) {
+        return (filtroDec === 'Todas' || g.d === filtroDec) && (!q || norm(g.t).indexOf(q) >= 0);
+      });
+      var grilla = $('#galeria-grilla').empty();
+      $('#galeria-info').text(visibles.length + ' de ' + GALERIA.length + ' fotos');
+      visibles.forEach(function (g, i) {
+        var fig = $('<figure>').attr('data-i', i);
+        $('<img loading="lazy">').attr({ src: urlFoto(g), alt: g.t })
+          .on('error', function () { $(this).replaceWith('<div class="sin-foto">Foto no disponible<br>(falta la carpeta fotos_web junto al HTML)</div>'); })
+          .appendTo(fig);
+        $('<figcaption>').html((g.a ? '<span class="anio">' + g.a + '</span>' : '') + esc(g.t)).appendTo(fig);
+        grilla.append(fig);
+      });
+    };
+    var abrir = function (i) {
+      actual = (i + visibles.length) % visibles.length;
+      var g = visibles[actual];
+      $('.visor').remove();
+      var v = $('<div class="visor"><button class="cerrar" title="Cerrar">×</button><button class="nav prev">‹</button><img><p></p><button class="nav next">›</button></div>').appendTo('body');
+      v.find('img').attr({ src: urlFoto(g), alt: g.t });
+      v.find('p').html((g.a ? '<b>' + g.a + '</b> · ' : '') + esc(g.t));
+      v.find('.prev').on('click', function (e) { e.stopPropagation(); abrir(actual - 1); });
+      v.find('.next').on('click', function (e) { e.stopPropagation(); abrir(actual + 1); });
+      v.on('click', function (e) { if (!$(e.target).is('img, .nav')) v.remove(); });
+    };
+    $(document).on('input', '#buscar-foto', pintar);
+    $(document).on('click', '#galeria-grilla figure', function () { abrir(+$(this).attr('data-i')); });
+    $(document).on('keydown', function (e) {
+      if (!$('.visor').length) return;
+      if (e.key === 'ArrowLeft') abrir(actual - 1);
+      else if (e.key === 'ArrowRight') abrir(actual + 1);
+      else if (e.key === 'Escape') $('.visor').remove();
+    });
+    pintar();
+  }
+
+  $(document).on('click', '.galeria img', function () {
+    $('<div class="lightbox"><img src="' + this.src + '"><p>' + esc(this.alt) + '</p></div>')
+      .appendTo('body').on('click', function () { $(this).remove(); });
+  });
+});
+```
+
+```{r carga-datos}
+ruta_csv <- "AA_Inmigrantes que  llegaron a Los Quirquinchos.xlsx - Inmigrantes.csv"
+
+inmigrantes_raw <- read_csv(ruta_csv, show_col_types = FALSE) %>%
+  select(-starts_with("Unnamed:"), -matches("^\\.\\.\\.\\d+$")) %>%
+  mutate(across(where(is.character), ~ str_squish(na_if(.x, ""))))
+
+inmigrantes_italia <- inmigrantes_raw %>%
+  mutate(
+    pais_limpio = str_to_title(PAÍS),
+    region_limpia = case_when(
+      is.na(REGIÓN) ~ "Sin especificar",
+      str_to_lower(REGIÓN) %in% c("veneto", "véneto") ~ "Véneto",
+      str_to_lower(REGIÓN) %in% c("abbruzo", "abruzzo") ~ "Abruzzo",
+      str_to_lower(REGIÓN) %in% c("friuli venecia", "friuli-venecia", "friuli", "udine") ~ "Friuli-Venezia Giulia",
+      str_to_lower(REGIÓN) %in% c("lombardia", "lombardía") ~ "Lombardía",
+      str_to_lower(REGIÓN) %in% c("macerata", "ancona", "ascoli piceno", "pesaro") ~ "Marche",  
+      str_to_lower(REGIÓN) %in% c("emilia romania", "emilia romaña", "emilia-romaña") ~ "Emilia-Romaña",
+      TRUE ~ str_to_title(REGIÓN)
+    ),
+    anio_num = as.numeric(str_extract(AÑO, "^\\d{4}$"))
+  ) %>%
+  filter(pais_limpio == "Italia")
+
+resumen_regiones <- inmigrantes_italia %>%
+  filter(region_limpia != "Sin especificar") %>%
+  group_by(region_limpia) %>%
+  summarise(
+    cantidad = n(),
+    provincias = paste(sort(unique(na.omit(PROVINCIA))), collapse = ", "),
+    pueblos = paste(sort(unique(na.omit(PUEBLO))), collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(cantidad))
+
+kpi_total    <- nrow(inmigrantes_italia)
+kpi_regiones <- n_distinct(resumen_regiones$region_limpia)
+kpi_pueblos  <- n_distinct(na.omit(str_to_lower(inmigrantes_italia$PUEBLO)))
+kpi_barcos   <- n_distinct(na.omit(str_to_lower(inmigrantes_italia$BARCO)))
+kpi_anios    <- if (all(is.na(inmigrantes_italia$anio_num))) "s/d" else
+  paste0(min(inmigrantes_italia$anio_num, na.rm = TRUE), "–", max(inmigrantes_italia$anio_num, na.rm = TRUE))
+
+estimar_anio <- function(x) {
+  t <- str_to_lower(x)
+  map2_dbl(str_extract_all(t, "\\d{4}"), t, function(n, s) {
+    n <- suppressWarnings(as.numeric(n))
+    if (length(n) == 0 || is.na(s) || all(is.na(n))) return(NA_real_)
+    if (str_detect(s, "entre") && length(n) >= 2) return(round(mean(n[1:2])))
+    n[1]
+  })
+}
+
+particulas <- c("de", "di", "del", "della", "da", "dal", "dalla", "degli", "lo", "la", "d'")
+extraer_apellido <- function(nombre) {
+  map_chr(str_split(str_squish(nombre), " "), function(p) {
+    if (length(p) == 0 || all(is.na(p))) return(NA_character_)
+    if (length(p) >= 2 && str_to_lower(p[1]) %in% particulas) paste(p[1:2], collapse = " ") else p[1]
+  })
+}
+
+normalizar_txt <- function(x) str_squish(str_to_lower(stringi::stri_trans_general(x, "Latin-ASCII")))
+
+inmigrantes_italia <- inmigrantes_italia %>%
+  mutate(anio_est = estimar_anio(AÑO), apellido = extraer_apellido(NOMBRE))
+```
+
+<div class="franja"></div>
+
+## {.tabset .tabset-pills}
+
+### 🏠 Inicio {#inicio}
+
+<div class="hero">
+<div class="banderas">
+<div class="bandera ar" title="Argentina"></div>
+<div class="bandera it" title="Italia"></div>
+</div>
+<p class="museo">Museo de Los Quirquinchos</p>
+<h1>Inmigración Italiana en Los Quirquinchos</h1>
+<p class="bajada">Un recorrido por las familias que cruzaron el océano desde Italia y echaron raíces en el Departamento Caseros, Santa Fe.</p>
+
+<div class="kpis">
+<div class="kpi"><b>`r kpi_total`</b><span>Inmigrantes</span></div>
+<div class="kpi"><b>`r kpi_regiones`</b><span>Regiones</span></div>
+<div class="kpi"><b>`r kpi_pueblos`</b><span>Pueblos</span></div>
+<div class="kpi"><b>`r kpi_barcos`</b><span>Barcos</span></div>
+<div class="kpi"><b>`r kpi_anios`</b><span>Período</span></div>
+</div>
+</div>
+
+<div class="tarjetas">
+<div class="tarjeta" data-ir="regiones"><div class="icono">🗺️</div><h3>Regiones</h3><p>De qué regiones de Italia llegaron, con mapas interactivos.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="pueblos"><div class="icono">🏘️</div><h3>Pueblos</h3><p>Los pueblos y comunas de origen de cada familia.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="barcos"><div class="icono">🚢</div><h3>La travesía</h3><p>Los barcos y el recorrido desde Italia hasta Los Quirquinchos.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="anios"><div class="icono">📅</div><h3>Años de llegada</h3><p>La línea del tiempo de las llegadas.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="familias"><div class="icono">👨‍👩‍👧</div><h3>Familias</h3><p>Apellidos, matrimonios y la red de parentescos.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="colectividades"><div class="icono">🌍</div><h3>Colectividades</h3><p>Italianos, españoles, suizos y otros orígenes.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="investigacion"><div class="icono">🔬</div><h3>Investigación</h3><p>Las fuentes del estudio y dónde falta información.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="galeria"><div class="icono">📷</div><h3>Galería</h3><p>Fotos de las familias inmigrantes, de 1883 en adelante.</p><span class="estado">Disponible</span></div>
+<div class="tarjeta" data-ir="padron"><div class="icono">📜</div><h3>Padrón completo</h3><p>Buscá a tus antepasados en el registro.</p><span class="estado">Disponible</span></div>
+</div>
+
+```{r buscador-datos, results='asis'}
+a_json <- function(df) gsub("</", "<\\\\/", as.character(jsonlite::toJSON(df, dataframe = "rows", na = "null")))
+
+fichas <- inmigrantes_italia %>%
+  transmute(n = NOMBRE, r = region_limpia, pr = PROVINCIA, pu = PUEBLO, a = AÑO,
+            b = BARCO, c = CÓNYUGE, d = DETALLES, i = INFORMANTE)
+
+set.seed(1895)
+frases <- inmigrantes_italia %>%
+  filter(!is.na(DETALLES), str_length(DETALLES) > 110, !str_detect(DETALLES, "^(Nacid|Nacimiento|Nació)")) %>%
+  arrange(desc(str_length(DETALLES))) %>%
+  slice_head(n = 40) %>%
+  slice_sample(n = 12) %>%
+  transmute(t = str_squish(DETALLES), n = NOMBRE)
+
+cat("\n<script>var FICHAS = ", a_json(fichas), "; var FRASES = ", a_json(frases), ";</script>\n\n", sep = "")
+```
+
+<div class="frase-box"><div id="frase-texto"></div><div id="frase-autor"></div></div>
+
+<div class="buscador">
+<h3>🔍 Buscá tu apellido</h3>
+<input id="buscar-apellido" type="text" placeholder="Escribí un apellido, por ejemplo Agostinelli…" autocomplete="off">
+<div id="buscar-info"></div>
+<div id="resultados" class="fichas"></div>
+</div>
+
+```{r datos-portada}
+
+paises <- inmigrantes_raw %>%
+  mutate(pais = coalesce(str_to_title(PAÍS), "Sin dato")) %>%
+  count(pais, sort = TRUE) %>%
+  mutate(pais = if_else(row_number() <= 5 | pais == "Italia", pais, "Otros")) %>%
+  group_by(pais) %>% summarise(n = sum(n), .groups = "drop") %>%
+  arrange(desc(pais == "Italia"), desc(n))
+prop_italia <- round(100 * sum(paises$n[paises$pais == "Italia"]) / sum(paises$n))
+
+completitud <- tibble(
+  campo = c("Región", "Provincia", "Pueblo", "Año", "Barco", "Cónyuge", "Informante"),
+  col   = c("REGIÓN", "PROVINCIA", "PUEBLO", "AÑO", "BARCO", "CÓNYUGE", "INFORMANTE")
+) %>%
+  mutate(
+    con_dato = map_int(col, ~ sum(!is.na(inmigrantes_italia[[.x]]))),
+    pct = round(100 * con_dato / nrow(inmigrantes_italia), 1)
+  ) %>%
+  arrange(pct)
+```
+
+:::: {.panel-graficos}
+
+::: {}
+#### 🇮🇹 El peso de Italia en el padrón
+
+```{r dona-paises, fig.height=3.6}
+colores_paises <- c("#009246", "#74acdf", "#ce2b37", "#f6b40e", "#5d6d7e", "#a569bd", "#bdc3c7")
+plot_ly(paises, labels = ~pais, values = ~n, type = "pie", hole = 0.55, sort = FALSE,
+        marker = list(colors = colores_paises[seq_len(nrow(paises))], line = list(color = "#fff", width = 2)),
+        textinfo = "percent", hoverinfo = "label+value+percent", height = 300) %>%
+  layout(showlegend = TRUE, legend = list(orientation = "v"), margin = list(t = 10, b = 10, l = 10, r = 10),
+         annotations = list(list(text = paste0("<b>", prop_italia, "%</b><br>italianos"), showarrow = FALSE,
+                                 font = list(size = 16, family = "Lato"))),
+         paper_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+<p class="nota">Sobre un total de `r sum(paises$n)` inmigrantes registrados en Los Quirquinchos.</p>
+:::
+
+::: {}
+#### 🔎 ¿Cuánto sabemos de cada inmigrante?
+
+```{r completitud, fig.height=3.6}
+plot_ly(completitud, x = ~pct, y = ~factor(campo, levels = campo), type = "bar", orientation = "h",
+        marker = list(color = ~pct, colorscale = list(c(0, "#f5b7b1"), c(1, "#1f618d"))),
+        text = ~paste0(pct, "%"), textposition = "outside",
+        hovertext = ~paste0(campo, ": ", con_dato, " de ", nrow(inmigrantes_italia), " registros"),
+        hoverinfo = "text", height = 300) %>%
+  layout(xaxis = list(title = "% de registros con el dato", range = c(0, 112)), yaxis = list(title = ""),
+         margin = list(t = 10, b = 40, l = 10, r = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+<p class="nota">¿Tenés datos de tu familia? Acercalos al Museo y ayudanos a completar la historia.</p>
+:::
+
+::::
+
+::: {.metodologia}
+#### Sobre el relevamiento
+
+Análisis del padrón de inmigrantes registrados en **Los Quirquinchos** (Departamento Caseros, Santa Fe), con foco en los **`r kpi_total` registros de origen italiano** y su distribución regional, temporal y territorial. La investigación fue realizada por **Pamela Galluser**.
+
+**¿Quiénes forman parte del estudio?** Inmigrantes que se hayan instalado en Los Quirquinchos: que hayan tenido descendencia, fallecido o residido de forma permanente en el pueblo. También se incluyen las colonias que pertenecen a la localidad: **Terrazón, Hansen, La Flor, Colonia Catalana y Pueblo Baumann**.
+
+**Fuentes principales**
+
+<div class="fuentes">
+<div class="fuente"><b>📜 Censo Nacional de 1895</b>Registro oficial de población.</div>
+<div class="fuente"><b>⛪ Actas eclesiásticas</b>Iglesia local, de 1919 a 1945.</div>
+<div class="fuente"><b>📖 Libro histórico del cementerio</b>Registros de defunciones.</div>
+<div class="fuente"><b>📷 Archivo fotográfico del cementerio</b>Realizado por Nanette y Anabella.</div>
+<div class="fuente"><b>🗣️ Entrevistas a familiares</b>Testimonios de descendientes.</div>
+</div>
+
+Las actas de la iglesia y del cementerio registran la nacionalidad de cada persona. Los datos se cotejan luego en **MyHeritage**, **FamilySearch** y documentos familiares. Además, se busca que cada inmigrante aparezca en registros escolares, artículos periodísticos locales y otras fuentes, para confirmar su **participación en la vida social** del pueblo.
+:::
+
+### 🗺️ Regiones {#regiones}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+#### Distribución por región de origen
+
+```{r grafico, fig.width=9, fig.height=5.5}
+resumen_regiones %>%
+  mutate(porcentaje = round(cantidad / sum(cantidad) * 100, 1)) %>%
+  ggplot(aes(x = reorder(region_limpia, cantidad), y = cantidad)) +
+  geom_col(fill = "#1f618d", width = 0.72) +
+  geom_text(
+    aes(label = paste0(cantidad, " (", porcentaje, "%)")),
+    hjust = -0.1,
+    size = 3.5,
+    color = "#2c3e50"
+  ) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
+  coord_flip() +
+  labs(
+    title = "Inmigrantes italianos en Los Quirquinchos según región",
+    subtitle = "Registros con región identificada del archivo de inmigrantes",
+    x = NULL,
+    y = "Cantidad de personas registradas"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+#### Norte, Centro y Sur de Italia
+
+```{r zonas}
+zonas <- resumen_regiones %>%
+  mutate(zona = case_when(
+    region_limpia %in% c("Piamonte", "Lombardía", "Véneto", "Friuli-Venezia Giulia", "Liguria", "Emilia-Romaña", "Trento") ~ "Norte",
+    region_limpia %in% c("Toscana", "Marche", "Lazio", "Umbria") ~ "Centro",
+    region_limpia %in% c("Abruzzo", "Molise", "Campania", "Puglia", "Basilicata", "Calabria", "Sicilia", "Cerdeña") ~ "Sur e islas",
+    TRUE ~ "Sin clasificar"
+  )) %>%
+  group_by(zona) %>%
+  summarise(
+    n = sum(cantidad),
+    detalle = paste0(region_limpia, " (", cantidad, ")", collapse = "<br>"),
+    .groups = "drop"
+  ) %>%
+  mutate(zona = factor(zona, levels = c("Norte", "Centro", "Sur e islas", "Sin clasificar"))) %>%
+  arrange(zona)
+
+plot_ly(zonas, labels = ~zona, values = ~n, type = "pie", hole = 0.5, sort = FALSE,
+        marker = list(colors = c("#009246", "#ecf0f1", "#ce2b37", "#95a5a6")[seq_len(nrow(zonas))],
+                      line = list(color = "#2c3e50", width = 1)),
+        textinfo = "label+percent", textfont = list(size = 14),
+        hovertext = ~paste0("<b>", zona, "</b>: ", n, " registros<br><br>", detalle), hoverinfo = "text",
+        height = 380) %>%
+  layout(showlegend = FALSE, margin = list(t = 20, b = 20), paper_bgcolor = "rgba(0,0,0,0)",
+         hoverlabel = list(align = "left", bgcolor = "white"), font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+<p style="color:#7f8c8d;font-size:13px">Zonas según la clasificación del ISTAT: Abruzzo y Molise se cuentan dentro del Sur. Pasá el cursor para ver las regiones de cada zona.</p>
+
+#### Mapa interactivo de procedencia
+
+```{r mapa, fig.width=9, fig.height=6}
+coordenadas_regiones <- tribble(
+  ~region_limpia, ~lat, ~lng,
+  "Marche", 43.6158, 13.5189,
+  "Abruzzo", 42.1920, 13.7289,
+  "Piamonte", 45.0703, 7.6869,
+  "Lombardía", 45.4642, 9.1900,
+  "Véneto", 45.4408, 12.3155,
+  "Friuli-Venezia Giulia", 46.0711, 13.2346,
+  "Calabria", 38.9059, 16.5944,
+  "Liguria", 44.4056, 8.9463,
+  "Sicilia", 37.5999, 14.0154,
+  "Toscana", 43.7711, 11.2486,
+  "Campania", 40.8518, 14.2681,
+  "Emilia-Romaña", 44.4949, 11.3426,
+  "Trento", 46.0664, 11.1257,
+  "Molise", 41.5600, 14.6600,
+  "Lazio", 41.9028, 12.4964,
+  "Puglia", 41.1171, 16.8719
+)
+
+datos_mapa <- resumen_regiones %>%
+  inner_join(coordenadas_regiones, by = "region_limpia") %>%
+  mutate(
+    popup_html = paste0(
+      "<b>", region_limpia, "</b><br>",
+      "<b>Registros:</b> ", cantidad, "<br>",
+      "<b>Provincias:</b> ", ifelse(provincias == "", "Sin dato", provincias), "<br>",
+      "<b>Pueblos:</b> ", ifelse(pueblos == "", "Sin dato", pueblos)
+    )
+  )
+
+leaflet(datos_mapa, width = "100%", height = 500) %>%
+  addProviderTiles(providers$Esri.WorldStreetMap) %>%
+  setView(lng = 12.5, lat = 42.2, zoom = 5) %>%
+  addCircleMarkers(
+    lng = ~lng,
+    lat = ~lat,
+    radius = ~sqrt(cantidad) * 2.2,
+    color = "#154360",
+    fillColor = "#2980b9",
+    fillOpacity = 0.75,
+    weight = 2,
+    popup = ~popup_html,
+    label = ~paste0(region_limpia, ": ", cantidad, " registros")
+  )
+```
+
+#### Mapa interactivo (calor)
+
+```{r mapa-calor-italia, fig.width=9, fig.height=6}
+
+mapear_region_it <- function(x) {
+  x_low <- str_to_lower(str_squish(x))
+  case_when(
+    is.na(x_low) | x_low == "" ~ NA_character_,
+    x_low %in% c("marche") ~ "Marche",
+    x_low %in% c("abruzzo", "abbruzo", "abruzzi") ~ "Abruzzo",
+    x_low %in% c("piemonte", "piedmont") ~ "Piamonte",
+    x_low %in% c("lombardia", "lombardía", "lombardy") ~ "Lombardía",
+    x_low %in% c("veneto", "véneto") ~ "Véneto",
+    x_low %in% c("friuli venecia", "friuli-venecia", "friuli", "friuli-venezia giulia", "udine") ~ "Friuli-Venezia Giulia",
+    x_low %in% c("calabria") ~ "Calabria",
+    x_low %in% c("sicilia", "sicily") ~ "Sicilia",
+    x_low %in% c("liguria") ~ "Liguria",
+    x_low %in% c("emilia romania", "emilia romaña", "emilia-romaña", "emilia-romagna") ~ "Emilia-Romaña",
+    x_low %in% c("toscana", "tuscany") ~ "Toscana",
+    x_low %in% c("campania") ~ "Campania",
+    x_low %in% c("molise") ~ "Molise",
+    x_low %in% c("trento", "trentino-alto adige", "trentino-south tyrol", "trentino-alto adige/südtirol") ~ "Trento",
+    x_low %in% c("lazio") ~ "Lazio",
+    x_low %in% c("puglia", "apulia") ~ "Puglia",
+    TRUE ~ NA_character_
+  )
+}
+
+
+raw_sf <- rnaturalearth::ne_states(country = "italy", returnclass = "sf") %>%
+  sf::st_transform(4326) %>%
+  sf::st_make_valid()
+
+campo_region_sf <- if ("region" %in% names(raw_sf)) raw_sf$region else raw_sf$name
+
+regiones_poligonos <- raw_sf %>%
+  mutate(region_match = mapear_region_it(campo_region_sf)) %>%
+  filter(!is.na(region_match)) %>%
+  group_by(region_match) %>%
+  summarise(
+    geometry = sf::st_union(geometry),
+    .groups = "drop"
+  )
+
+mapa_regiones <- regiones_poligonos %>%
+  left_join(resumen_regiones, by = c("region_match" = "region_limpia")) %>%
+  mutate(
+    cantidad_plot = replace_na(cantidad, 0),
+    popup_html = paste0(
+      "<b>Región:</b> ", region_match, "<br>",
+      "<b>Registros:</b> ", cantidad_plot, "<br>",
+      "<b>Provincias:</b> ", ifelse(is.na(provincias) | provincias == "", "Sin dato", provincias), "<br>",
+      "<b>Pueblos:</b> ", ifelse(is.na(pueblos) | pueblos == "", "Sin dato", pueblos)
+    )
+  )
+
+paleta_calor <- colorNumeric(
+  palette = c("#fff5cc", "#fd8d3c", "#bd0026"),
+  domain = mapa_regiones$cantidad_plot,
+  na.color = "#f0f0f0"
+)
+
+leaflet(mapa_regiones, width = "100%", height = 520) %>%
+  addProviderTiles(providers$Esri.WorldStreetMap) %>%
+  setView(lng = 12.5, lat = 42.2, zoom = 5) %>%
+  addPolygons(
+    fillColor = ~paleta_calor(cantidad_plot),
+    fillOpacity = 0.82,
+    color = "#4a235a",
+    weight = 1.2,
+    highlightOptions = highlightOptions(
+      weight = 2.5,
+      color = "#000000",
+      fillOpacity = 0.95,
+      bringToFront = TRUE
+    ),
+    popup = ~popup_html,
+    label = ~paste0(region_match, ": ", cantidad_plot, " registros")
+  ) %>%
+  addLegend(
+    pal = paleta_calor,
+    values = ~cantidad_plot,
+    opacity = 0.85,
+    title = "Registros por región",
+    position = "bottomright"
+  )
+```
+
+### 🏘️ Pueblos {#pueblos}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+```{r pueblos-datos}
+limpiar_lugar <- function(x) {
+  x %>% str_remove_all("[?]") %>% str_squish() %>% na_if("") %>% str_to_title()
+}
+
+pueblos <- inmigrantes_italia %>%
+  filter(!is.na(PUEBLO)) %>%
+  mutate(
+    pueblo    = limpiar_lugar(PUEBLO),
+    provincia = coalesce(limpiar_lugar(PROVINCIA), "Provincia s/d"),
+    region    = region_limpia,
+    clave     = str_to_lower(stringi::stri_trans_general(pueblo, "Latin-ASCII"))
+  ) %>%
+  
+  group_by(clave) %>% mutate(pueblo = names(which.max(table(pueblo)))) %>% ungroup()
+
+resumen_pueblos <- pueblos %>%
+  arrange(NOMBRE) %>%
+  group_by(pueblo) %>%
+  summarise(
+    cantidad  = n(),
+    provincia = names(which.max(table(provincia))),
+    region    = names(which.max(table(region))),
+    apellidos = paste(sort(unique(word(NOMBRE, 1))), collapse = ", "),
+    lista = {
+      items <- paste0("• ", NOMBRE)
+      extra <- length(items) - 20
+      txt <- paste(head(items, 20), collapse = "<br>")
+      if (extra > 0) paste0(txt, "<br><i>… y ", extra, " más</i>") else txt
+    },
+    .groups = "drop"
+  ) %>%
+  arrange(desc(cantidad), pueblo)
+
+n_pue <- nrow(resumen_pueblos)
+tonos <- grDevices::hcl(h = seq(0, 360, length.out = n_pue + 1)[-1], c = 70, l = 55)
+paso <- max(1, round(n_pue / 2.618))
+orden_tonos <- ((seq_len(n_pue) - 1) * paso) %% n_pue + 1
+if (any(duplicated(orden_tonos))) orden_tonos <- seq_len(n_pue)
+colores_pueblo <- setNames(tonos[orden_tonos], resumen_pueblos$pueblo)
+
+colores_region <- setNames(
+  rep(c("#009246", "#74acdf", "#ce2b37", "#f6b40e", "#1f618d", "#a569bd",
+        "#16a085", "#e67e22", "#5d6d7e", "#c0392b", "#2e86c1", "#27ae60"), length.out = n_distinct(pueblos$region)),
+  sort(unique(pueblos$region))
+)
+```
+
+<div class="kpis">
+<div class="kpi"><b>`r nrow(resumen_pueblos)`</b><span>Pueblos de origen</span></div>
+<div class="kpi"><b>`r n_distinct(pueblos$provincia[pueblos$provincia != "Provincia s/d"])`</b><span>Provincias</span></div>
+<div class="kpi"><b>`r nrow(pueblos)`</b><span>Inmigrantes con pueblo</span></div>
+<div class="kpi"><b>`r resumen_pueblos$pueblo[1]`</b><span>Pueblo más frecuente</span></div>
+</div>
+
+#### De la región al pueblo
+
+Hacé click en una región para ver sus provincias y pueblos. Hacé click en el centro para volver.
+
+```{r pueblos-sunburst}
+sb_reg <- pueblos %>% count(region) %>%
+  transmute(ids = region, labels = region, parents = "", values = n)
+sb_prov <- pueblos %>% count(region, provincia) %>%
+  transmute(ids = paste(region, provincia, sep = " / "), labels = provincia, parents = region, values = n)
+sb_pue <- pueblos %>% count(region, provincia, pueblo) %>%
+  transmute(ids = paste(region, provincia, pueblo, sep = " / "), labels = pueblo,
+            parents = paste(region, provincia, sep = " / "), values = n)
+sunburst_df <- bind_rows(
+  sb_reg %>% mutate(color = colores_region[labels]),
+  sb_prov %>% mutate(color = colorspace::lighten(colores_region[parents], 0.45)),
+  sb_pue %>% mutate(color = colores_pueblo[labels])
+)
+
+plot_ly(
+  sunburst_df, ids = ~ids, labels = ~labels, parents = ~parents, values = ~values,
+  type = "sunburst", branchvalues = "total", maxdepth = 2,
+  marker = list(colors = ~color, line = list(color = "#fff", width = 1)),
+  hovertemplate = "<b>%{label}</b><br>%{value} inmigrantes<br>%{percentRoot:.1%} del total<extra></extra>",
+  insidetextorientation = "radial", height = 600
+) %>%
+  layout(
+    margin = list(t = 10, b = 10, l = 10, r = 10),
+    colorway = c("#009246", "#74acdf", "#ce2b37", "#f6b40e", "#1f618d", "#a569bd",
+                 "#16a085", "#e67e22", "#5d6d7e", "#c0392b", "#2e86c1", "#27ae60"),
+    paper_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")
+  ) %>%
+  config(displayModeBar = FALSE)
+```
+
+#### Los pueblos con más inmigrantes
+
+```{r pueblos-grafico}
+top_pueblos <- resumen_pueblos %>% slice_head(n = 15) %>% arrange(cantidad)
+
+plot_ly(
+  top_pueblos, x = ~cantidad, y = ~factor(pueblo, levels = pueblo),
+  type = "bar", orientation = "h",
+  marker = list(color = unname(colores_pueblo[as.character(top_pueblos$pueblo)]), line = list(color = "#fff", width = 1)),
+  text = ~cantidad, textposition = "outside",
+  hovertext = ~paste0("<b>🏘️ ", pueblo, "</b> (", provincia, ", ", region, ")<br>",
+                      cantidad, " inmigrantes<br><br>", lista),
+  hoverinfo = "text", height = 520
+) %>%
+  layout(
+    xaxis = list(title = "Inmigrantes registrados"), yaxis = list(title = ""),
+    margin = list(l = 10, r = 30, t = 10),
+    hoverlabel = list(align = "left", bgcolor = "white", font = list(size = 12)),
+    paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")
+  ) %>%
+  config(displayModeBar = FALSE)
+```
+
+#### Todos los pueblos
+
+```{r pueblos-tabla}
+resumen_pueblos %>%
+  mutate(Color = paste0('<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:',
+                        colores_pueblo[pueblo], '"></span>')) %>%
+  select(Color, Pueblo = pueblo, Provincia = provincia, `Región` = region,
+         Inmigrantes = cantidad, Apellidos = apellidos) %>%
+  datatable(
+    rownames = FALSE, filter = "top", escape = FALSE,
+    options = list(
+      pageLength = 10, scrollX = TRUE,
+      language = list(
+        search = "Buscar:", lengthMenu = "Mostrar _MENU_ pueblos",
+        info = "Mostrando _START_ a _END_ de _TOTAL_ pueblos",
+        paginate = list(previous = "Anterior", `next` = "Siguiente")
+      )
+    )
+  )
+```
+
+<p style="color:#7f8c8d;font-size:13px">Los nombres que solo diferían en tildes o mayúsculas se unificaron. La columna "Apellidos" toma la primera palabra del nombre registrado.</p>
+
+#### Cadenas migratorias
+
+Cuando un mismo pueblo italiano aparece en **distintas décadas**, suele indicar una *cadena migratoria*: los que llegaban primero llamaban después a parientes y vecinos. Cada punto es una década, y su tamaño indica cuántas personas llegaron. Pasá el cursor para ver los nombres.
+
+```{r cadenas}
+cadenas <- inmigrantes_italia %>%
+  filter(!is.na(PUEBLO), !is.na(anio_est)) %>%
+  mutate(pueblo = str_to_title(str_squish(PUEBLO)), decada = floor(anio_est / 10) * 10) %>%
+  group_by(pueblo) %>% filter(n_distinct(decada) >= 2) %>% ungroup() %>%
+  arrange(anio_est) %>%
+  group_by(pueblo, decada) %>%
+  summarise(n = n(), nombres = paste0("• ", NOMBRE, " (", AÑO, ")", collapse = "<br>"), .groups = "drop")
+
+if (nrow(cadenas) == 0) {
+  htmltools::p("No hay pueblos con llegadas en más de una década.")
+} else {
+  orden <- cadenas %>% group_by(pueblo) %>%
+    summarise(total = sum(n), ini = min(decada), span = max(decada) - min(decada), .groups = "drop") %>%
+    arrange(desc(total), desc(span)) %>% slice_head(n = 20) %>% arrange(desc(ini), span)
+  cadenas <- cadenas %>% filter(pueblo %in% orden$pueblo) %>% mutate(pueblo = factor(pueblo, levels = orden$pueblo))
+  rangos <- cadenas %>% group_by(pueblo) %>% summarise(d0 = min(decada), d1 = max(decada), .groups = "drop")
+
+  plot_ly(height = 600) %>%
+    add_segments(data = rangos, x = ~d0, xend = ~d1, y = ~pueblo, yend = ~pueblo,
+                 line = list(color = "#bdc3c7", width = 3), hoverinfo = "none", showlegend = FALSE) %>%
+    add_markers(data = cadenas, x = ~decada, y = ~pueblo, size = ~n, sizes = c(80, 700),
+                marker = list(color = unname(coalesce(colores_pueblo[as.character(cadenas$pueblo)], "#009246")), opacity = 0.85, line = list(color = "#fff", width = 1)),
+                text = ~paste0("<b>", pueblo, "</b> · década de ", decada, "<br>", n, " inmigrante(s)<br><br>", nombres),
+                hoverinfo = "text", showlegend = FALSE) %>%
+    layout(xaxis = list(title = "Década de llegada", dtick = 10), yaxis = list(title = ""),
+           margin = list(l = 10, r = 10, t = 10),
+           hoverlabel = list(align = "left", bgcolor = "white"),
+           paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+    config(displayModeBar = FALSE)
+}
+```
+
+<p class="nota-gris">Se muestran hasta 20 pueblos con llegadas en al menos dos décadas distintas, usando el año exacto o estimado.</p>
+
+### 🚢 La travesía {#barcos}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+#### Los barcos más frecuentes
+
+Pasá el cursor sobre cada barco para ver quiénes viajaron en él y en qué año.
+
+```{r barcos-datos}
+normalizar_barco <- function(x) {
+  k <- x %>%
+    str_remove("\\(.*\\)") %>% str_remove_all("[?]") %>%
+    str_replace_all("[´'`]", "'") %>%
+    stringi::stri_trans_general("Latin-ASCII") %>%
+    str_to_lower() %>% str_squish()
+  case_when(
+    is.na(k) | k == "" ~ NA_character_,
+    str_detect(k, "^(duque|duca) d'? ?aosta") ~ "Duca d'Aosta",
+    str_detect(k, "^duca degli ab+ruz+i") ~ "Duca degli Abruzzi",
+    str_detect(k, "^re vit+orio") ~ "Re Vittorio",
+    k == "citta di torino" ~ "Città di Torino",
+    k == "citta di milano" ~ "Città di Milano",
+    k == "attivita" ~ "Attività",
+    k == "orione" ~ "Orione",
+    TRUE ~ str_to_title(k)
+  )
+}
+
+barcos <- inmigrantes_italia %>%
+  mutate(barco = normalizar_barco(BARCO)) %>%
+  filter(!is.na(barco))
+
+resumen_barcos <- barcos %>%
+  arrange(anio_num, NOMBRE) %>%
+  group_by(barco) %>%
+  summarise(
+    pasajeros = n(),
+    anios = paste(sort(unique(na.omit(AÑO))), collapse = ", "),
+    regiones = paste(sort(unique(region_limpia[region_limpia != "Sin especificar"])), collapse = ", "),
+    lista = {
+      items <- paste0("• ", NOMBRE, ifelse(is.na(AÑO), "", paste0(" (", AÑO, ")")))
+      extra <- length(items) - 20
+      txt <- paste(head(items, 20), collapse = "<br>")
+      if (extra > 0) paste0(txt, "<br><i>… y ", extra, " más</i>") else txt
+    },
+    .groups = "drop"
+  ) %>%
+  arrange(desc(pasajeros), barco)
+```
+
+<div class="kpis">
+<div class="kpi"><b>`r nrow(resumen_barcos)`</b><span>Barcos identificados</span></div>
+<div class="kpi"><b>`r nrow(barcos)`</b><span>Pasajeros con barco</span></div>
+<div class="kpi"><b>`r round(100 * nrow(barcos) / nrow(inmigrantes_italia))`%</b><span>Del total italiano</span></div>
+</div>
+
+```{r barcos-grafico}
+top_barcos <- resumen_barcos %>% slice_head(n = 15) %>% arrange(pasajeros)
+
+plot_ly(
+  top_barcos,
+  x = ~pasajeros,
+  y = ~factor(barco, levels = barco),
+  type = "bar", orientation = "h",
+  marker = list(color = ~pasajeros, colorscale = list(c(0, "#85c1e9"), c(1, "#154360"))),
+  text = ~pasajeros, textposition = "outside",
+  hovertext = ~paste0("<b>🚢 ", barco, "</b> · ", pasajeros, " pasajeros<br>",
+                      "<i>Años: ", ifelse(anios == "", "s/d", anios), "</i><br><br>", lista),
+  hoverinfo = "text", height = 520
+) %>%
+  layout(
+    xaxis = list(title = "Pasajeros registrados"), yaxis = list(title = ""),
+    margin = list(l = 10, r = 30, t = 10),
+    hoverlabel = list(align = "left", bgcolor = "white", font = list(size = 12)),
+    paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")
+  ) %>%
+  config(displayModeBar = FALSE)
+```
+
+#### Todos los barcos
+
+```{r barcos-tabla}
+resumen_barcos %>%
+  select(Barco = barco, Pasajeros = pasajeros, `Años` = anios, Regiones = regiones) %>%
+  datatable(
+    rownames = FALSE,
+    options = list(
+      pageLength = 10, scrollX = TRUE,
+      language = list(
+        search = "Buscar barco:", lengthMenu = "Mostrar _MENU_ barcos",
+        info = "Mostrando _START_ a _END_ de _TOTAL_ barcos",
+        paginate = list(previous = "Anterior", `next` = "Siguiente")
+      )
+    )
+  )
+```
+
+<p style="color:#7f8c8d;font-size:13px">Los nombres de barcos se unificaron cuando había variantes de escritura (por ejemplo "Duque D'Aosta" y "Duca D´Aosta"). Solo se consideran los registros con barco informado.</p>
+
+#### El recorrido: de Italia a Los Quirquinchos
+
+Las líneas verdes van de cada región al puerto de partida, las azules cruzan el Atlántico hasta Buenos Aires y la roja llega a Los Quirquinchos. El grosor indica la cantidad de personas. Pasá el cursor sobre las líneas para ver el detalle.
+
+```{r mapa-viaje}
+puertos <- tribble(
+  ~puerto, ~plat, ~plng,
+  "Génova", 44.41, 8.93,
+  "Nápoles", 40.84, 14.25,
+  "Palermo", 38.12, 13.36
+)
+buenos_aires <- c(lat = -34.60, lng = -58.37)
+lqq <- c(lat = -33.37, lng = -61.71)
+
+puerto_estimado <- function(r) case_when(
+  r == "Sicilia" ~ "Palermo",
+  r %in% c("Abruzzo", "Molise", "Campania", "Puglia", "Basilicata", "Calabria") ~ "Nápoles",
+  TRUE ~ "Génova"
+)
+
+curva <- function(lat1, lng1, lat2, lng2, k = 0.2, n = 50) {
+  mlat <- (lat1 + lat2) / 2; mlng <- (lng1 + lng2) / 2
+  clat <- mlat - k * (lng2 - lng1); clng <- mlng + k * (lat2 - lat1)
+  t <- seq(0, 1, length.out = n)
+  list(lng = (1 - t)^2 * lng1 + 2 * (1 - t) * t * clng + t^2 * lng2,
+       lat = (1 - t)^2 * lat1 + 2 * (1 - t) * t * clat + t^2 * lat2)
+}
+grosor <- function(n) 1.5 + sqrt(n) * 0.6
+
+viaje <- resumen_regiones %>%
+  inner_join(coordenadas_regiones, by = "region_limpia") %>%
+  mutate(puerto = puerto_estimado(region_limpia)) %>%
+  left_join(puertos, by = "puerto")
+
+por_puerto <- viaje %>%
+  group_by(puerto, plat, plng) %>%
+  summarise(n = sum(cantidad), regiones = paste0(region_limpia, " (", cantidad, ")", collapse = ", "), .groups = "drop")
+
+m <- leaflet(width = "100%", height = 560) %>%
+  addProviderTiles(providers$Esri.WorldStreetMap) %>%
+  setView(lng = -25, lat = 5, zoom = 2)
+
+for (i in seq_len(nrow(viaje))) {
+  cc <- curva(viaje$lat[i], viaje$lng[i], viaje$plat[i], viaje$plng[i], k = 0.25, n = 20)
+  m <- m %>% addPolylines(lng = cc$lng, lat = cc$lat, weight = grosor(viaje$cantidad[i]), color = "#009246", opacity = 0.75,
+                          label = paste0(viaje$region_limpia[i], " → ", viaje$puerto[i], ": ", viaje$cantidad[i], " personas"))
+}
+for (i in seq_len(nrow(por_puerto))) {
+  cc <- curva(por_puerto$plat[i], por_puerto$plng[i], buenos_aires["lat"], buenos_aires["lng"], k = 0.15 + 0.05 * i)
+  m <- m %>% addPolylines(lng = cc$lng, lat = cc$lat, weight = grosor(por_puerto$n[i]), color = "#1f618d", opacity = 0.7,
+                          label = paste0(por_puerto$puerto[i], " → Buenos Aires: ", por_puerto$n[i], " personas"),
+                          popup = paste0("<b>Desde ", por_puerto$puerto[i], "</b><br>", por_puerto$regiones[i]))
+}
+cc <- curva(buenos_aires["lat"], buenos_aires["lng"], lqq["lat"], lqq["lng"], k = 0.3, n = 20)
+m %>%
+  addPolylines(lng = cc$lng, lat = cc$lat, weight = grosor(sum(viaje$cantidad)), color = "#ce2b37", opacity = 0.85,
+               label = paste0("Buenos Aires → Los Quirquinchos: ", sum(viaje$cantidad), " personas")) %>%
+  addCircleMarkers(data = puertos, lng = ~plng, lat = ~plat, radius = 6, color = "#154360", fillColor = "#fff",
+                   fillOpacity = 1, weight = 3, label = ~paste("Puerto de", puerto)) %>%
+  addCircleMarkers(lng = buenos_aires["lng"], lat = buenos_aires["lat"], radius = 7, color = "#74acdf", fillColor = "#fff",
+                   fillOpacity = 1, weight = 3, label = "Puerto de Buenos Aires") %>%
+  addCircleMarkers(lng = lqq["lng"], lat = lqq["lat"], radius = 9, color = "#ce2b37", fillColor = "#f6b40e",
+                   fillOpacity = 1, weight = 3, label = "Los Quirquinchos")
+```
+
+<p class="nota-gris">⚠️ El puerto de partida es una <b>estimación</b> según la región de origen: Génova para el Norte y el Centro, Nápoles para el Sur y Palermo para Sicilia. Buenos Aires se toma como puerto de llegada principal. Solo se incluyen los registros con región conocida.</p>
+
+### 📅 Años de llegada {#anios}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+#### Llegadas por intervalos de 5 años
+
+Pasá el cursor sobre cada barra para ver quiénes llegaron en ese período. Los registros con fecha **aproximada** (por ejemplo *"anterior a 1895"*, *"entre 1886 y 1890"* o *"posible 1906"*) se muestran en un tono más claro.
+
+```{r anios-datos}
+ancho_intervalo <- 5
+
+anios <- inmigrantes_italia %>%
+  filter(!is.na(AÑO)) %>%
+  mutate(
+    anio_txt = str_to_lower(AÑO),
+    numeros  = str_extract_all(anio_txt, "\\d{4}"),
+    anio_est = map2_dbl(numeros, anio_txt, function(n, t) {
+      n <- as.numeric(n)
+      if (length(n) == 0) return(NA_real_)
+      if (str_detect(t, "entre") && length(n) >= 2) return(round(mean(n[1:2])))
+      n[1]
+    }),
+    precision = if_else(str_detect(anio_txt, "^\\d{4}$"), "Fecha exacta", "Fecha aproximada")
+  ) %>%
+  filter(!is.na(anio_est)) %>%
+  mutate(
+    desde = floor(anio_est / ancho_intervalo) * ancho_intervalo,
+    intervalo = paste0(desde, "–", desde + ancho_intervalo - 1)
+  )
+
+max_nombres <- 25
+resumen_anios <- anios %>%
+  arrange(anio_est, NOMBRE) %>%
+  group_by(desde, intervalo, precision) %>%
+  summarise(
+    cantidad = n(),
+    lista = {
+      items <- paste0("• ", NOMBRE, " (", AÑO, ")")
+      extra <- length(items) - max_nombres
+      txt <- paste(head(items, max_nombres), collapse = "<br>")
+      if (extra > 0) paste0(txt, "<br><i>… y ", extra, " más</i>") else txt
+    },
+    .groups = "drop"
+  ) %>%
+  mutate(
+    precision = factor(precision, levels = c("Fecha exacta", "Fecha aproximada")),
+    hover = paste0("<b>", intervalo, "</b> · ", precision, "<br>",
+                   "<b>", cantidad, " registros</b><br><br>", lista)
+  )
+
+sin_fecha <- nrow(inmigrantes_italia) - nrow(anios)
+```
+
+```{r anios-grafico}
+niveles <- resumen_anios %>% distinct(desde, intervalo) %>% arrange(desde) %>% pull(intervalo)
+
+desde_niv <- resumen_anios %>% distinct(desde) %>% arrange(desde) %>% pull(desde)
+pos_x <- function(y) approx(desde_niv, seq_along(desde_niv) - 1, xout = y, rule = 2)$y - 0.5
+eventos <- tribble(
+  ~ini, ~fin, ~txt, ~col,
+  1880, 1914, "Gran inmigración", "rgba(0,146,70,0.08)",
+  1914, 1919, "1ª Guerra Mundial", "rgba(206,43,55,0.16)",
+  1922, 1943, "Fascismo en Italia", "rgba(93,109,126,0.12)",
+  1946, 1956, "Posguerra", "rgba(116,172,223,0.20)"
+) %>% mutate(x0 = pos_x(ini), x1 = pos_x(fin))
+bandas <- pmap(eventos, function(x0, x1, col, ...) list(type = "rect", xref = "x", yref = "paper", x0 = x0, x1 = x1,
+                                                      y0 = 0, y1 = 1, fillcolor = col, line = list(width = 0), layer = "below"))
+etiquetas <- pmap(eventos, function(x0, x1, txt, ...) list(x = (x0 + x1) / 2, y = 1.03, xref = "x", yref = "paper", text = txt,
+                                                         showarrow = FALSE, font = list(size = 11, color = "#5d6d7e")))
+
+plot_ly(
+  resumen_anios,
+  x = ~factor(intervalo, levels = niveles),
+  y = ~cantidad,
+  color = ~precision,
+  colors = c("Fecha exacta" = "#1f618d", "Fecha aproximada" = "#85c1e9"),
+  type = "bar",
+  text = ~hover,
+  hoverinfo = "text",
+  textposition = "none"
+) %>%
+  layout(
+    barmode = "stack",
+    shapes = bandas,
+    annotations = etiquetas,
+    margin = list(t = 70),
+    xaxis = list(title = "Período de llegada", tickangle = -45),
+    yaxis = list(title = "Cantidad de inmigrantes"),
+    legend = list(orientation = "h", x = 0, y = 1.2),
+    hoverlabel = list(align = "left", bgcolor = "white", font = list(size = 12)),
+    paper_bgcolor = "rgba(0,0,0,0)",
+    plot_bgcolor = "rgba(0,0,0,0)",
+    font = list(family = "Lato")
+  ) %>%
+  config(displayModeBar = FALSE)
+```
+
+<p style="color:#7f8c8d;font-size:13px">Se incluyen `r nrow(anios)` registros con algún dato de fecha. Otros `r sin_fecha` no tienen año registrado. En las fechas del tipo "anterior a X" se toma X como referencia, y en "entre A y B" se toma el punto medio.</p>
+
+### 👨‍👩‍👧 Familias {#familias}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+```{r familias-datos}
+apellidos <- inmigrantes_italia %>%
+  filter(!is.na(apellido)) %>%
+  mutate(apellido = str_to_title(apellido)) %>%
+  arrange(NOMBRE) %>%
+  group_by(apellido) %>%
+  summarise(
+    n = n(),
+    nombres = paste0("• ", NOMBRE, collapse = "<br>"),
+    regiones = paste(unique(region_limpia[region_limpia != "Sin especificar"]), collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(n), apellido)
+
+personas <- inmigrantes_raw %>%
+  filter(!is.na(NOMBRE)) %>%
+  mutate(
+    id = row_number(),
+    ap = extraer_apellido(NOMBRE),
+    resto = str_squish(str_sub(NOMBRE, str_length(ap) + 1)),
+    nom1 = word(resto, 1),
+    key = normalizar_txt(paste(nom1, ap)),
+    pais = str_to_title(PAÍS),
+    region = coalesce(str_to_title(REGIÓN), "")
+  ) %>%
+  filter(!is.na(nom1), str_length(nom1) > 2)
+
+terminacion_it <- "(i|ini|ino|ello|elli|etti|etto|one|oni|azzi|acci|ucci|otti|ese|olo|uzzo)$"
+conyuges <- inmigrantes_italia %>%
+  filter(!is.na(CÓNYUGE)) %>%
+  mutate(
+    c_low = normalizar_txt(CÓNYUGE),
+    c_limpio = str_squish(str_remove_all(c_low, "\\(.*?\\)")),
+    ap_c = word(c_limpio, -1),
+    key = normalizar_txt(paste(word(c_limpio, 1), ap_c))
+  ) %>%
+  left_join(personas %>% distinct(key, .keep_all = TRUE) %>% select(key, pais_padron = pais), by = "key") %>%
+  mutate(
+    origen = case_when(
+      str_detect(c_low, "argentin|crioll") ~ "Argentino/a",
+      str_detect(c_low, "italian") ~ "Italiano/a",
+      str_detect(c_low, "espan|suiz|frances|alem") ~ "Otro origen",
+      !is.na(pais_padron) & pais_padron == "Italia" ~ "Italiano/a",
+      !is.na(pais_padron) ~ "Otro origen",
+      str_detect(ap_c, terminacion_it) ~ "Probablemente italiano/a",
+      str_detect(ap_c, "(ez|es|az|oz|is)$") ~ "Probablemente no italiano/a",
+      TRUE ~ "No determinado"
+    ),
+    origen = factor(origen, levels = c("Italiano/a", "Probablemente italiano/a", "Argentino/a",
+                                       "Otro origen", "Probablemente no italiano/a", "No determinado")),
+    grupo = case_when(
+      origen %in% c("Italiano/a", "Probablemente italiano/a") ~ "Con italiano/a",
+      origen == "No determinado" ~ "No determinado",
+      TRUE ~ "Con no italiano/a"
+    ),
+    periodo = case_when(
+      is.na(anio_est) ~ "Sin año",
+      anio_est < 1900 ~ "Antes de 1900",
+      anio_est < 1920 ~ "1900–1919",
+      TRUE ~ "1920 en adelante"
+    )
+  )
+pct_con_it <- round(100 * mean(conyuges$grupo == "Con italiano/a"))
+```
+
+<div class="kpis">
+<div class="kpi"><b>`r nrow(apellidos)`</b><span>Apellidos distintos</span></div>
+<div class="kpi"><b>`r apellidos$apellido[1]`</b><span>Apellido más frecuente</span></div>
+<div class="kpi"><b>`r nrow(conyuges)`</b><span>Con cónyuge registrado</span></div>
+<div class="kpi"><b>`r pct_con_it`%</b><span>Casados con italianos/as</span></div>
+</div>
+
+#### Los apellidos más frecuentes
+
+```{r apellidos-grafico}
+top_ap <- apellidos %>% slice_head(n = 20) %>% arrange(n)
+plot_ly(
+  top_ap, x = ~n, y = ~factor(apellido, levels = apellido), type = "bar", orientation = "h",
+  marker = list(color = ~n, colorscale = list(c(0, "#f5b7b1"), c(1, "#ce2b37"))),
+  text = ~n, textposition = "outside",
+  hovertext = ~paste0("<b>", apellido, "</b> · ", n, " personas<br><i>", regiones, "</i><br><br>", nombres),
+  hoverinfo = "text", height = 600
+) %>%
+  layout(xaxis = list(title = "Personas registradas"), yaxis = list(title = ""),
+         margin = list(l = 10, r = 30, t = 10),
+         hoverlabel = list(align = "left", bgcolor = "white", font = list(size = 12)),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+#### ¿Con quién se casaron?
+
+:::: {.panel-graficos}
+
+::: {}
+#### Origen del cónyuge
+
+```{r matrimonios-dona}
+res_orig <- conyuges %>% count(origen) %>% arrange(origen)
+plot_ly(res_orig, labels = ~origen, values = ~n, type = "pie", hole = 0.5, sort = FALSE,
+        marker = list(colors = c("#009246", "#82e0aa", "#74acdf", "#f6b40e", "#f8c471", "#d5dbdb")[as.integer(res_orig$origen)],
+                      line = list(color = "#fff", width = 2)),
+        textinfo = "percent", hoverinfo = "label+value+percent", height = 340) %>%
+  layout(legend = list(orientation = "h", y = -0.1), margin = list(t = 10, b = 10, l = 10, r = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+:::
+
+::: {}
+#### ¿Cambió con el tiempo?
+
+```{r matrimonios-tiempo}
+res_per <- conyuges %>%
+  filter(periodo != "Sin año") %>%
+  count(periodo, grupo) %>%
+  group_by(periodo) %>% mutate(pct = round(100 * n / sum(n), 1)) %>% ungroup() %>%
+  mutate(periodo = factor(periodo, levels = c("Antes de 1900", "1900–1919", "1920 en adelante")))
+plot_ly(res_per, x = ~periodo, y = ~pct, color = ~grupo, type = "bar",
+        colors = c("Con italiano/a" = "#009246", "Con no italiano/a" = "#74acdf", "No determinado" = "#d5dbdb"),
+        text = ~paste0(grupo, ": ", pct, "% (", n, ")"), hoverinfo = "text", textposition = "none", height = 340) %>%
+  layout(barmode = "stack", xaxis = list(title = "Período de llegada"), yaxis = list(title = "%", range = c(0, 100)),
+         legend = list(orientation = "h", y = -0.2), margin = list(t = 10, b = 10, l = 10, r = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+:::
+
+::::
+
+<p class="nota-gris">⚠️ El origen del cónyuge es <b>aproximado</b>. Si el registro lo aclara (por ejemplo "(argentina)") o si el cónyuge también figura en el padrón, se usa ese dato. Si no, se estima por la terminación del apellido (-i, -elli, -etti, -ino… se consideran italianos; -ez, -es… no italianos).</p>
+
+#### Red de parentescos
+
+Cada punto es una persona del padrón. Las líneas unen a quienes aparecen vinculados en los registros: <span style="color:#ce2b37;font-weight:700">matrimonio</span>, <span style="color:#d4ac0d;font-weight:700">hermanos</span>, <span style="color:#1f618d;font-weight:700">padres e hijos</span> u <span style="color:#7f8c8d;font-weight:700">otro vínculo familiar</span>. Elegí una persona en el menú o hacé click en un punto para resaltar su familia.
+
+```{r red-familias}
+escapar_regex <- function(x) str_replace_all(x, "([.^$|()\\[\\]{}*+?\\\\])", "\\\\\\1")
+textos <- personas %>% transmute(desde = id, det = coalesce(normalizar_txt(DETALLES), ""), cony = coalesce(normalizar_txt(CÓNYUGE), ""))
+
+enlaces <- map_dfr(seq_len(nrow(personas)), function(j) {
+  k <- escapar_regex(personas$key[j])
+  patron <- paste0("\\b", k, "\\b")
+  en_con <- which(str_detect(textos$cony, patron))
+  en_det <- which(str_detect(textos$det, patron))
+  tipo_det <- map_chr(en_det, function(i) {
+    t <- textos$det[i]
+    case_when(
+      str_detect(t, paste0("herman\\w*[^.]{0,60}", k)) ~ "Hermanos",
+      str_detect(t, paste0("(padre|madre|padres|hij\\w*)[^.]{0,60}", k)) ~ "Padres e hijos",
+      str_detect(t, paste0("(espos\\w*|casad\\w*|cas[oó] con)[^.]{0,30}", k)) ~ "Matrimonio",
+      TRUE ~ "Otro vínculo"
+    )
+  })
+  bind_rows(
+    tibble(from = textos$desde[en_con], to = rep(personas$id[j], length(en_con)), tipo = rep("Matrimonio", length(en_con))),
+    tibble(from = textos$desde[en_det], to = rep(personas$id[j], length(en_det)), tipo = tipo_det)
+  )
+})
+
+if (nrow(enlaces) > 0) {
+  enlaces <- enlaces %>%
+    filter(from != to) %>%
+    mutate(a = pmin(from, to), b = pmax(from, to)) %>%
+    distinct(a, b, .keep_all = TRUE)
+}
+
+if (nrow(enlaces) == 0) {
+  htmltools::p("No se encontraron vínculos entre personas del padrón.")
+} else {
+  colores_tipo <- c("Matrimonio" = "#ce2b37", "Hermanos" = "#d4ac0d", "Padres e hijos" = "#1f618d", "Otro vínculo" = "#95a5a6")
+  edges <- enlaces %>%
+    transmute(from, to, title = tipo, color = colores_tipo[tipo], width = 2.5)
+  nodes <- personas %>%
+    filter(id %in% c(edges$from, edges$to)) %>%
+    transmute(
+      id, label = NOMBRE,
+      group = if_else(!is.na(pais) & pais == "Italia", "Italia", "Otro país"),
+      title = paste0("<b>", NOMBRE, "</b><br>", coalesce(pais, "País s/d"),
+                     ifelse(region != "", paste0(" · ", region), ""),
+                     ifelse(is.na(PUEBLO), "", paste0("<br>Pueblo: ", PUEBLO)),
+                     ifelse(is.na(AÑO), "", paste0("<br>Llegada: ", AÑO)))
+    )
+
+  visNetwork::visNetwork(nodes, edges, height = "650px", width = "100%") %>%
+    visNetwork::visGroups(groupname = "Italia", color = list(background = "#82e0aa", border = "#009246"), shape = "dot", size = 14) %>%
+    visNetwork::visGroups(groupname = "Otro país", color = list(background = "#aed6f1", border = "#1f618d"), shape = "dot", size = 14) %>%
+    visNetwork::visNodes(font = list(size = 14, face = "Lato")) %>%
+    visNetwork::visOptions(highlightNearest = list(enabled = TRUE, degree = 2, hover = TRUE),
+                           nodesIdSelection = list(enabled = TRUE, main = "Elegí una persona", style = "width:260px;padding:6px;border-radius:8px;")) %>%
+    visNetwork::visPhysics(solver = "forceAtlas2Based", stabilization = list(iterations = 300)) %>%
+    visNetwork::visInteraction(navigationButtons = TRUE, tooltipDelay = 100) %>%
+    visNetwork::visLegend(useGroups = TRUE, position = "right", main = "Origen")
+}
+```
+
+<p class="nota-gris">Los vínculos se detectan automáticamente cuando en "Detalles" o "Cónyuge" aparece el nombre de otra persona del padrón (por ejemplo "Hermano de Asunta y Augusta Agostinelli"). Puede haber vínculos que no se detecten o, en casos de nombres repetidos, alguno incorrecto.</p>
+
+### 🌍 Colectividades {#colectividades}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+Aunque este estudio se centra en la inmigración italiana, el padrón registra personas de muchos orígenes. Así se compara la colectividad italiana con las demás.
+
+```{r colectividades-datos}
+colect <- inmigrantes_raw %>%
+  mutate(pais = coalesce(str_to_title(PAÍS), "Sin dato"), anio = estimar_anio(AÑO), decada = floor(anio / 10) * 10)
+
+res_pais <- colect %>%
+  group_by(pais) %>%
+  summarise(
+    n = n(),
+    con_anio = sum(!is.na(anio)),
+    primero = if (all(is.na(anio))) NA_real_ else min(anio, na.rm = TRUE),
+    ultimo = if (all(is.na(anio))) NA_real_ else max(anio, na.rm = TRUE),
+    mediana = if (all(is.na(anio))) NA_real_ else round(median(anio, na.rm = TRUE)),
+    .groups = "drop"
+  ) %>%
+  mutate(pct = round(100 * n / sum(n), 1)) %>%
+  arrange(desc(n))
+```
+
+<div class="kpis">
+<div class="kpi"><b>`r nrow(colect)`</b><span>Inmigrantes en total</span></div>
+<div class="kpi"><b>`r n_distinct(res_pais$pais[res_pais$pais != "Sin dato"])`</b><span>Países de origen</span></div>
+<div class="kpi"><b>`r res_pais$pct[res_pais$pais == "Italia"]`%</b><span>Italianos</span></div>
+<div class="kpi"><b>`r res_pais$pct[res_pais$pais == "España"]`%</b><span>Españoles</span></div>
+</div>
+
+#### Inmigrantes por país de origen
+
+```{r colectividades-paises}
+rp <- res_pais %>% arrange(n)
+plot_ly(rp, x = ~n, y = ~factor(pais, levels = pais), type = "bar", orientation = "h",
+        marker = list(color = ifelse(rp$pais == "Italia", "#009246", ifelse(rp$pais == "España", "#f6b40e", "#74acdf"))),
+        text = ~n, textposition = "outside",
+        hovertext = ~paste0("<b>", pais, "</b>: ", n, " personas (", pct, "%)"), hoverinfo = "text",
+        height = max(350, 24 * nrow(rp))) %>%
+  layout(xaxis = list(title = "Personas", type = "log"), yaxis = list(title = ""), margin = list(l = 10, r = 30, t = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+<p class="nota-gris">El eje horizontal usa escala logarítmica para que se vean también las colectividades pequeñas.</p>
+
+#### ¿Cuándo llegó cada colectividad?
+
+Porcentaje de llegadas de cada colectividad por década. Sirve para comparar los momentos de llegada aunque las colectividades tengan tamaños muy distintos.
+
+```{r colectividades-decadas}
+top_paises <- res_pais %>% filter(pais != "Sin dato", con_anio >= 5) %>% slice_head(n = 5) %>% pull(pais)
+dec <- colect %>%
+  filter(pais %in% top_paises, !is.na(decada)) %>%
+  count(pais, decada) %>%
+  group_by(pais) %>% mutate(pct = round(100 * n / sum(n), 1)) %>% ungroup()
+colores_p <- setNames(c("#009246", "#f6b40e", "#ce2b37", "#1f618d", "#a569bd")[seq_along(top_paises)], top_paises)
+plot_ly(dec, x = ~decada, y = ~pct, color = ~pais, colors = colores_p, type = "scatter", mode = "lines+markers",
+        line = list(width = 3, shape = "spline"),
+        text = ~paste0("<b>", pais, "</b> · década de ", decada, "<br>", pct, "% (", n, " personas)"), hoverinfo = "text",
+        height = 420) %>%
+  layout(xaxis = list(title = "Década de llegada", dtick = 10), yaxis = list(title = "% de la colectividad"),
+         legend = list(orientation = "h", y = 1.1), margin = list(t = 30),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+#### Resumen por colectividad
+
+```{r colectividades-tabla}
+res_pais %>%
+  transmute(País = pais, Personas = n, `%` = pct, `Con año` = con_anio,
+            `Primera llegada` = primero, `Última llegada` = ultimo, `Año mediano` = mediana) %>%
+  datatable(rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE, language = list(
+    search = "Buscar:", lengthMenu = "Mostrar _MENU_ filas", info = "Mostrando _START_ a _END_ de _TOTAL_",
+    paginate = list(previous = "Anterior", `next` = "Siguiente"))))
+```
+
+### 🔬 Investigación {#investigacion}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+```{r investigacion-datos}
+fuentes <- inmigrantes_italia %>%
+  mutate(
+    inf = normalizar_txt(INFORMANTE),
+    tipo = case_when(
+      is.na(inf) ~ "Sin dato",
+      str_detect(inf, "acta|eclesi|eclasi|elesi|iglesia|bautismo|parroq") ~ "Actas eclesiásticas",
+      str_detect(inf, "cementerio") ~ "Cementerio",
+      str_detect(inf, "censo") ~ "Censo 1895",
+      str_detect(inf, "familysearch|family search|myheritage|my heritage|cemla|ancestry") ~ "Bases genealógicas",
+      TRUE ~ "Testimonio familiar"
+    )
+  )
+res_fuentes <- fuentes %>% count(tipo, sort = TRUE)
+informantes <- fuentes %>%
+  filter(tipo == "Testimonio familiar") %>%
+  mutate(nombre = str_squish(INFORMANTE)) %>%
+  count(nombre, sort = TRUE)
+```
+
+#### ¿De dónde sale cada dato?
+
+:::: {.panel-graficos}
+
+::: {}
+#### Tipo de fuente
+
+```{r fuentes-dona}
+colores_f <- c("Testimonio familiar" = "#ce2b37", "Actas eclesiásticas" = "#1f618d", "Cementerio" = "#5d6d7e",
+               "Censo 1895" = "#f6b40e", "Bases genealógicas" = "#009246", "Sin dato" = "#d5dbdb")
+plot_ly(res_fuentes, labels = ~tipo, values = ~n, type = "pie", hole = 0.5,
+        marker = list(colors = unname(colores_f[res_fuentes$tipo]), line = list(color = "#fff", width = 2)),
+        textinfo = "percent", hoverinfo = "label+value+percent", height = 340) %>%
+  layout(legend = list(orientation = "h", y = -0.1), margin = list(t = 10, b = 10, l = 10, r = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+:::
+
+::: {}
+#### 🙏 Gracias a las familias que aportaron su historia
+
+```{r informantes-chips, results='asis'}
+cat('<div class="chips">',
+    paste0('<span class="chip">', htmltools::htmlEscape(informantes$nombre), ' <b>', informantes$n, '</b></span>', collapse = ""),
+    '</div>', sep = "")
+```
+
+<p class="nota">El número indica cuántos registros aportó cada persona.</p>
+:::
+
+::::
+
+#### ¿Dónde falta información?
+
+Porcentaje de datos completos (provincia, pueblo, año, barco, cónyuge y detalles) según región y década. Los cuadros más claros muestran dónde conviene seguir investigando. Pasá el cursor para ver la cantidad de registros.
+
+```{r huecos}
+campos <- c("PROVINCIA", "PUEBLO", "AÑO", "BARCO", "CÓNYUGE", "DETALLES")
+top_reg <- resumen_regiones %>% slice_head(n = 10) %>% pull(region_limpia)
+huecos <- inmigrantes_italia %>%
+  mutate(
+    completitud = rowMeans(!is.na(across(all_of(campos)))) * 100,
+    region = case_when(region_limpia %in% top_reg ~ region_limpia,
+                       region_limpia == "Sin especificar" ~ "Sin región", TRUE ~ "Otras regiones"),
+    decada = if_else(is.na(anio_est), "Sin año", paste0(floor(anio_est / 10) * 10, "s"))
+  ) %>%
+  group_by(region, decada) %>%
+  summarise(pct = round(mean(completitud)), n = n(), .groups = "drop")
+
+orden_dec <- sort(unique(huecos$decada[huecos$decada != "Sin año"]))
+orden_reg <- c(rev(top_reg), "Otras regiones", "Sin región")
+huecos <- huecos %>%
+  mutate(decada = factor(decada, levels = c(orden_dec, "Sin año")),
+         region = factor(region, levels = intersect(orden_reg, unique(region))))
+
+plot_ly(huecos, x = ~decada, y = ~region, z = ~pct, type = "heatmap",
+        colorscale = list(c(0, "#fdedec"), c(0.5, "#f8c471"), c(1, "#196f3d")), zmin = 0, zmax = 100,
+        text = ~paste0("<b>", region, "</b> · ", decada, "<br>", pct, "% de datos completos<br>", n, " registros"),
+        hoverinfo = "text", colorbar = list(title = "% completo"), xgap = 2, ygap = 2, height = 480) %>%
+  layout(xaxis = list(title = "Década de llegada"), yaxis = list(title = ""), margin = list(l = 10, t = 10),
+         paper_bgcolor = "rgba(0,0,0,0)", plot_bgcolor = "rgba(0,0,0,0)", font = list(family = "Lato")) %>%
+  config(displayModeBar = FALSE)
+```
+
+### 📷 Galería {#galeria}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+```{r galeria, results='asis'}
+
+carpeta_fotos <- "fotos_web"
+fotos <- if (dir.exists(carpeta_fotos)) {
+  list.files(carpeta_fotos, pattern = "\\.(jpe?g|png|webp)$", ignore.case = TRUE)
+} else character(0)
+
+if (length(fotos) > 0) {
+  galeria <- tibble(archivo = fotos) %>%
+    mutate(
+      base = tools::file_path_sans_ext(archivo),
+      anio = suppressWarnings(as.integer(coalesce(
+        str_extract(base, "^(18|19|20)\\d{2}(?!\\d)"),
+        str_extract(base, "(?<![\\d-])(18|19|20)\\d{2}(?![\\d-])")
+      ))),
+      titulo = base %>%
+        str_remove("^(18|19|20)\\d{2}[ _]*") %>%
+        str_replace_all("\\b([DdLl])_(?=[A-ZÁÉÍÓÚ])", "\\1'") %>%
+        str_replace_all("_", " ") %>%
+        str_remove("\\s*\\(\\d+\\)$") %>%
+        str_remove("[ .]+$") %>%
+        str_squish(),
+      decada = if_else(is.na(anio), "Sin fecha", paste0(floor(anio / 10) * 10, "s"))
+    ) %>%
+    arrange(is.na(anio), anio, titulo) %>%
+    transmute(f = archivo, t = titulo, a = anio, d = decada)
+
+  cat("\n<script>var GALERIA = ", a_json(galeria), "; var CARPETA_FOTOS = '", carpeta_fotos, "/';</script>\n\n", sep = "")
+  cat('<p>', nrow(galeria), ' fotos aportadas por las familias de Los Quirquinchos. Buscá por apellido o filtrá por década, ',
+      'y hacé click en una foto para verla en grande (con las flechas del teclado pasás a la siguiente).</p>',
+      '<input id="buscar-foto" type="text" placeholder="Buscar en las fotos, por ejemplo Magi, Conde, Broglia…" autocomplete="off">',
+      '<div id="filtro-decadas" class="filtro-decadas"></div>',
+      '<div id="galeria-info" class="nota-gris"></div>',
+      '<div id="galeria-grilla" class="galeria2"></div>', sep = "")
+} else {
+  cat('<div class="en-construccion"><div class="icono">📷</div><h3>Galería en preparación</h3>',
+      '<p>Pronto vas a poder ver acá fotos de las familias inmigrantes y del archivo fotográfico del cementerio.</p>',
+      '<p>¿Tenés fotos de tus antepasados? Acercalas al Museo de Los Quirquinchos.</p></div>', sep = "")
+}
+```
+
+### 📜 Padrón completo {#padron}
+
+<a class="volver" data-ir="inicio">← Volver al inicio</a>
+
+#### Tabla interactiva de registros italianos
+
+```{r tabla}
+inmigrantes_italia %>%
+  select(
+    Nombre = NOMBRE,
+    Region = region_limpia,
+    Provincia = PROVINCIA,
+    Pueblo = PUEBLO,
+    Anio = AÑO,
+    Barco = BARCO,
+    Conyuge = CÓNYUGE,
+    Detalles = DETALLES,
+    Informante = INFORMANTE
+  ) %>%
+  datatable(
+    filter = "top",
+    rownames = FALSE,
+    options = list(
+      pageLength = 15,
+      scrollX = TRUE,
+      language = list(
+        search = "Buscar:",
+        lengthMenu = "Mostrar _MENU_ registros",
+        info = "Mostrando _START_ a _END_ de _TOTAL_ registros",
+        paginate = list(previous = "Anterior", `next` = "Siguiente")
+      )
+    )
+  )
+```
+
+## {-}
+
+<p class="pie">Museo de Los Quirquinchos · Relevamiento: Nicolás Montechiari · 2026</p>
